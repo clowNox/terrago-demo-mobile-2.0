@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AfrikCap · Land financing application (demo)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--green:#0E5A42;--brand:#126A54;--deep:#0B3B2C;--lime:#C8E26B;--cream:#F7F5EE;--ink:#13241C;--muted:#4A5C53;--line:#DCE2DA;--field:#B9C4BB;--err:#B42318}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:22px;box-shadow:0 2px 6px rgba(18,106,84,.25);flex:none}
+.brand b{font-family:Arial,Helvetica,sans-serif;font-weight:400;font-size:22px;letter-spacing:-.01em;color:var(--brand)}
+.seg{display:flex;border:1.5px solid var(--green);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--green);font:inherit;font-size:13px;font-weight:600;padding:0 12px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.mono,.sech{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;color:#3E5248;text-transform:uppercase}
+.mono-in{font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+.bar{height:6px;border-radius:3px;background:#E3E8E1;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:6px;background:var(--green);border-radius:3px;transition:width .25s}
+h1{margin:4px 0 0;font-weight:700;letter-spacing:-.02em;color:var(--deep);line-height:1.15}
+.sub{margin:0;line-height:1.55;color:var(--muted)}
+.sech{color:var(--green);padding-top:10px;border-top:1px solid var(--line);margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lbl{font-size:14px;font-weight:600}
+.opt{font-weight:500;color:#56665D}
+.help{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0}
+.help.strong{font-weight:600;color:var(--green)}
+.in{width:100%;padding:11px 14px;border:1.5px solid var(--field);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink);min-height:46px}
+textarea.in{resize:vertical;min-height:84px}
+.in:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.inrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inrow .in{flex:1;min-width:180px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;min-height:44px;border-radius:999px;border:1.5px solid var(--field);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tracks{display:grid;gap:14px}
+.track{text-align:left;padding:18px;border-radius:14px;border:2px solid #D3DBD3;background:#fff;display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit;color:var(--ink);width:100%}
+.track[aria-pressed=true]{border-color:var(--green);background:#F1F7EA}
+.track b{font-size:16px}.track span{font-size:13.5px;color:var(--muted);line-height:1.5}
+.card{background:#FBFCF9;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+.cardh{display:flex;justify-content:space-between;align-items:center}
+.up{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border:1.5px dashed #8FA396;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:54px;width:100%;text-align:left}
+.up:hover{border-color:var(--green)}
+.up em{font-style:normal;font-weight:700;color:var(--green);white-space:nowrap}
+.autov{padding:11px 14px;border-radius:10px;background:#EEF2EC;color:#23412F;font-size:14px;min-height:46px;display:flex;align-items:center}
+.pill{background:#EAF2E4;color:#23412F;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.warn{background:#FFF4E5;border:1px solid #F2C98A;color:#6E3A00;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.note{background:#EAF2E4;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#23412F}
+.ghost{align-self:flex-start;background:#fff;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:42px}
+.link-red{background:none;border:0;color:var(--err);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.sig{height:96px;border:1.5px dashed #8FA396;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;width:100%}
+.sig[aria-pressed=true]{color:var(--green)}
+.rvg{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E3E8E1;font-size:13.5px}
+.row span:first-child{color:var(--muted)}.row span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.nx{display:flex;gap:12px;font-size:14.5px;line-height:1.5}
+.done-ic{width:64px;height:64px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.navb{display:flex;gap:10px}
+.btn{min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 22px}
+.btn.back{border:1.5px solid var(--green);background:#fff;color:var(--green)}
+.btn.next{border:0;background:var(--green);color:#fff}
+.btn.next:hover{background:var(--deep)}
+
+body{background:var(--deep);display:flex;justify-content:center;align-items:center;min-height:100dvh}
+.app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:600px){.app{height:min(900px,calc(100dvh - 48px));border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
+header{padding:14px 18px 8px;display:flex;flex-direction:column;gap:10px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{width:30px;height:30px;font-size:19px;border-radius:8px}.brand b{font-size:19px}
+#prog{padding:0 18px 12px}
+main{flex:1;overflow-y:auto;padding:6px 18px 24px}
+.scr{display:flex;flex-direction:column;gap:18px}
+.card{grid-template-columns:1fr}
+h1{font-size:26px}.sub{font-size:14.5px}
+footer{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--cream)}
+.btn.back{flex:none}.btn.next{flex:1}
+.psec{display:none}
+.seg button{padding:0 10px;font-size:12px}
+.demo-tag{font-size:11px;color:#C9D8CF;text-align:center;position:fixed;bottom:6px;left:0;right:0;pointer-events:none}
+@media (max-width:599px){.demo-tag{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hrow">
+      <div class="brand"><div class="logo" aria-hidden="true">A</div><b>AfrikCap</b></div>
+      <button type="button" class="ghost" data-act="demo">Demo data</button>
+    </div>
+    <div class="seg" role="group" aria-label="Who is filling the form" style="align-self:flex-start">
+      <button type="button" data-act="mode" data-v="Online">Online</button>
+      <button type="button" data-act="mode" data-v="Agent">Agent</button>
+    </div>
+  </header>
+  <div id="prog"></div>
+  <main id="body" aria-live="polite"></main>
+  <footer id="nav"></footer>
+</div>
+<div class="demo-tag">Demo for TerraGo · placeholder data only · nothing is submitted</div>
+<script>window.__SPEC__ = {"steps": [{"id": "loan", "name": "Loan and land", "section": "Section 0", "title": "Finance your land", "sub": "Answer a few questions. AfrikCap checks your details and passes your application to TerraGo Real Estate, who arrange a site visit with you.", "fields": [{"id": "L0-1", "label": "Who is the loan for?", "type": "choice", "req": "Yes", "src": "NEW (Apply Online first question)", "opts": ["Individual", "Business"], "when": null, "c8": "", "note": "Individual or Business, as on the Apply Online form. Drives which income block shows in Step 7.", "valid": ""}, {"id": "LP-TYPE", "label": "Loan product", "type": "auto", "req": "Auto", "src": "LP-TYPE (Section 0)", "opts": [], "when": null, "c8": "", "note": "Set to P13 Land financing (TerraGo) on this branch.", "valid": ""}, {"id": "L0-2", "label": "Which land do you want?", "type": "track", "req": "Yes", "src": "NEW", "opts": ["estate", "b2o"], "when": null, "c8": "", "note": "TerraGo estate plot, or Buy-to-Own land the customer has found.", "valid": ""}]}, {"id": "identity", "name": "About you", "section": "Section A · Common KYC", "title": "About you", "sub": "These are the same identity questions every AfrikCap applicant answers.", "fields": [{"id": "A1", "label": "Full legal name", "type": "text", "req": "Yes", "src": "A1", "opts": [], "when": null, "c8": "8.1", "note": "", "valid": "Min 2 words; letters only", "help": "Type it exactly as it appears on your National ID.", "ph": "As on your National ID"}, {"id": "A3", "label": "Date of birth", "type": "date", "req": "Yes", "src": "A3", "opts": [], "when": null, "c8": "8.8", "note": "", "valid": "Age 18 to 70 (gate G5, rule H1)"}, {"id": "L2-1", "label": "Age", "type": "auto", "req": "Auto", "src": "NEW (from A3)", "opts": [], "when": null, "c8": "8.8", "note": "Calculated from A3; never asked.", "valid": ""}, {"id": "A4", "label": "Gender", "type": "choice", "req": "Yes", "src": "A4", "opts": ["Female", "Male"], "when": null, "c8": "8.8", "note": "", "valid": ""}, {"id": "A5", "label": "Marital status", "type": "choice", "req": "Yes", "src": "A5", "opts": ["Single", "Married", "Widowed", "Divorced"], "when": null, "c8": "8.8", "note": "", "valid": ""}, {"id": "A6", "label": "Number of dependants", "type": "int", "req": "Yes", "src": "A6", "opts": [], "when": null, "c8": "8.8", "note": "", "valid": "0 to 20"}, {"id": "A7", "label": "Nationality", "type": "choice", "req": "Yes", "src": "A7", "opts": ["Ugandan", "EAC", "Other"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "R2-1", "label": "Work permit reference", "type": "text", "req": "Conditional", "src": "Rule R2", "opts": [], "when": "nonUgandan", "c8": "", "note": "", "valid": ""}, {"id": "R2-2", "label": "Work permit expiry date", "type": "date", "req": "Conditional", "src": "Rule R2", "opts": [], "when": "nonUgandan", "c8": "", "note": "Expiring within 12 months raises flag S8.", "valid": ""}, {"id": "R2-3", "label": "Country of origin", "type": "text", "req": "Conditional", "src": "Rule R2", "opts": [], "when": "nonUgandan", "c8": "", "note": "", "valid": ""}, {"id": "R3-1", "label": "Spouse full name", "type": "text", "req": "Conditional", "src": "Rule R3", "opts": [], "when": "married", "c8": "", "note": "", "valid": ""}, {"id": "R3-2", "label": "Spouse NIN", "type": "nin", "req": "Conditional", "src": "Rule R3", "opts": [], "when": "married", "c8": "", "note": "", "valid": ""}, {"id": "R3-3", "label": "Spouse phone", "type": "phone", "req": "Conditional", "src": "Rule R3", "opts": [], "when": "married", "c8": "", "note": "", "valid": ""}, {"id": "R3-4", "label": "Has your spouse agreed to this application?", "type": "choice", "req": "Conditional", "src": "Rule R3 (spouse consent flag)", "opts": ["Yes", "No"], "when": "married", "c8": "", "note": "Mandatory when the amount is over UGX 10M; missing consent raises flag S7.", "valid": ""}]}, {"id": "contact", "name": "Contact and mobile money", "section": "Section A · Common KYC", "title": "Contact and mobile money", "sub": "TerraGo instalments are paid by mobile money, so the number is checked against your ID.", "fields": [{"id": "A8", "label": "Primary mobile phone", "type": "otp", "req": "Yes", "src": "A8", "opts": [], "when": null, "c8": "8.1", "note": "", "valid": "+256 format; OTP verified (gate G3); SIM registered to applicant"}, {"id": "A9", "label": "Secondary mobile phone", "type": "phone", "req": "No", "src": "A9", "opts": [], "when": null, "c8": "", "note": "Spouse or next of kin preferred.", "valid": ""}, {"id": "A10", "label": "Email address", "type": "email", "req": "Yes", "src": "A10", "opts": [], "when": null, "c8": "8.1", "note": "Optional in the base form; required here because TerraGo Clause 8.1 asks for an active email.", "valid": ""}, {"id": "A11", "label": "Mobile money number", "type": "phone", "req": "Yes", "src": "A11", "opts": [], "when": null, "c8": "8.4", "note": "Instalment channel for TerraGo.", "valid": "", "help": "Prefilled from your primary phone. Change it if you use a different number."}, {"id": "L3-1", "label": "Mobile money network", "type": "choice", "req": "Yes", "src": "NEW (from A11 validation)", "opts": ["MTN", "Airtel"], "when": null, "c8": "8.4", "note": "", "valid": ""}, {"id": "L3-2", "label": "Is this number registered in your own name?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Yes", "No"], "when": null, "c8": "8.4", "note": "Self-declared; A12 checks it.", "valid": ""}, {"id": "A12", "label": "Mobile money registered name", "type": "auto", "req": "Auto", "src": "A12", "opts": [], "when": null, "c8": "8.4", "note": "Pulled from the MoMo API; mismatch raises flag S1 (gate G6).", "valid": ""}]}, {"id": "home", "name": "Where you live", "section": "Section A · Common KYC", "title": "Where you live", "sub": "Used to reach you for calls and site visits, and for TerraGo’s heat map of converted leads.", "fields": [{"id": "A13", "label": "District of residence", "type": "select", "req": "Yes", "src": "A13", "opts": ["Kampala", "Wakiso", "Mukono", "Luwero", "Mpigi", "Buikwe", "Mityana", "Jinja", "Other"], "when": null, "c8": "8.8", "note": "Live form: all 146 districts. Demo shows a short list.", "valid": ""}, {"id": "A14", "label": "Sub-county / division", "type": "text", "req": "Yes", "src": "A14", "opts": [], "when": null, "c8": "", "note": "Live form: cascading dropdown from A13.", "valid": ""}, {"id": "A15", "label": "Parish / ward", "type": "text", "req": "Yes", "src": "A15", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "A16", "label": "Village / cell / LC-1", "type": "text", "req": "Yes", "src": "A16", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "A17", "label": "Nearest landmark", "type": "text", "req": "No", "src": "A17", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "A18", "label": "GPS location", "type": "gps", "req": "Yes", "src": "A18", "opts": [], "when": null, "c8": "8.5", "note": "Device GPS; GPS more than 5 km from the address raises flag S2.", "valid": ""}, {"id": "A19", "label": "Years at current address", "type": "int", "req": "Yes", "src": "A19", "opts": [], "when": null, "c8": "", "note": "Under 6 months may need an LC-1 introduction letter.", "valid": "0 to 80"}, {"id": "A20", "label": "Residence ownership", "type": "choice", "req": "Yes", "src": "A20", "opts": ["Owned", "Rented", "Family", "Employer"], "when": null, "c8": "", "note": "", "valid": ""}]}, {"id": "kin", "name": "Next of kin", "section": "Section A · Common KYC", "title": "Next of kin", "sub": "Someone we can contact if we cannot reach you.", "fields": [{"id": "A21", "label": "Next of kin full name", "type": "text", "req": "Yes", "src": "A21", "opts": [], "when": null, "c8": "", "note": "", "valid": "Min 2 words"}, {"id": "A22", "label": "Relationship", "type": "choice", "req": "Yes", "src": "A22", "opts": ["Spouse", "Parent", "Sibling", "Child", "Other"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "A23", "label": "Next of kin phone", "type": "phone", "req": "Yes", "src": "A23", "opts": [], "when": null, "c8": "", "note": "", "valid": "Cannot be the same as A8 or A9"}, {"id": "A24", "label": "Next of kin NIN", "type": "nin", "req": "No", "src": "A24", "opts": [], "when": null, "c8": "", "note": "Strongly recommended for larger amounts.", "valid": ""}]}, {"id": "id", "name": "National ID", "section": "Section A · Common KYC", "title": "National ID and photo", "sub": "Take clear photos in good light. Blurry photos ask you to retake.", "fields": [{"id": "A2", "label": "National ID Number (NIN)", "type": "nin", "req": "Yes", "src": "A2", "opts": [], "when": null, "c8": "8.3", "note": "", "valid": "CM/CF + 12 characters"}, {"id": "L6-1", "label": "NIRA verification", "type": "nira", "req": "Auto", "src": "NEW (gate G2)", "opts": [], "when": null, "c8": "8.3", "note": "Verified / Pending / Failed. While NIRA Tier 1 is not live, Pending does not block.", "valid": ""}, {"id": "A25", "label": "National ID: front photo", "type": "upload", "req": "Yes", "src": "A25", "opts": [], "when": null, "c8": "8.2", "note": "", "valid": ""}, {"id": "A26", "label": "National ID: back photo", "type": "upload", "req": "Yes", "src": "A26", "opts": [], "when": null, "c8": "8.2", "note": "", "valid": ""}, {"id": "A27", "label": "Selfie holding your ID", "type": "upload", "req": "Yes", "src": "A27", "opts": [], "when": null, "c8": "", "note": "Live camera only; liveness check (gate G4).", "valid": ""}]}, {"id": "work", "name": "Work and income", "section": "Section B · P2 / P1 blocks", "title": "Your work and income", "sub": "Salaried applicants answer the full Salary/Personal (P2) block. Self-employed and Business applicants answer the full Retailer (P1) business block.", "fields": [{"id": "L7-1", "label": "Main source of income", "type": "choice", "req": "Yes", "src": "NEW (router)", "opts": ["Salary", "Own business", "Both", "Other"], "when": "ind", "c8": "8.7", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Employment (P2)"}, {"id": "B2-1", "label": "Employer name", "type": "text", "req": "Yes", "src": "B2-1", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-2", "label": "Employer industry", "type": "select", "req": "Yes", "src": "B2-2", "opts": ["Govt", "NGO", "Banking", "Telecom", "Manufacturing", "Retail", "Education", "Health", "Other"], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-3", "label": "Employer registration (URSB / NSSF)", "type": "text", "req": "Yes", "src": "B2-3", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-4", "label": "Employment type", "type": "choice", "req": "Yes", "src": "B2-4", "opts": ["Permanent", "Contract", "Casual", "Probation", "Govt"], "when": "salaried", "c8": "", "note": "Casual or Probation raises flag S5.", "valid": ""}, {"id": "B2-5", "label": "Job title / position", "type": "text", "req": "Yes", "src": "B2-5", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-6", "label": "Date of joining", "type": "date", "req": "Yes", "src": "B2-6", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": "At least 6 months ago for most products"}, {"id": "B2-7", "label": "Contract end date", "type": "date", "req": "Conditional", "src": "B2-7", "opts": [], "when": "contract", "c8": "", "note": "", "valid": ""}, {"id": "B2-8", "label": "Confirmed (post-probation)?", "type": "choice", "req": "Yes", "src": "B2-8", "opts": ["Yes", "No"], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "R5-1", "label": "Ministry / agency", "type": "text", "req": "Conditional", "src": "Rule R5", "opts": [], "when": "govt", "c8": "", "note": "Government staff skip employer HR verification.", "valid": ""}, {"id": "B2-9", "label": "Employer HR contact name", "type": "text", "req": "Yes", "src": "B2-9", "opts": [], "when": "notGovt", "c8": "", "note": "", "valid": ""}, {"id": "B2-10", "label": "Employer HR phone", "type": "phone", "req": "Yes", "src": "B2-10", "opts": [], "when": "notGovt", "c8": "", "note": "", "valid": ""}, {"id": "B2-11", "label": "Employer HR email", "type": "email", "req": "No", "src": "B2-11", "opts": [], "when": "notGovt", "c8": "", "note": "", "valid": ""}, {"id": "B2-12", "label": "Employer physical address", "type": "text", "req": "Yes", "src": "B2-12", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Salary income (P2)"}, {"id": "B2-13", "label": "Gross monthly salary (UGX)", "type": "money", "req": "Yes", "src": "B2-13", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-14", "label": "Net monthly salary (UGX)", "type": "money", "req": "Yes", "src": "B2-14", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-15", "label": "Housing allowance (UGX)", "type": "money", "req": "No", "src": "B2-15", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-16", "label": "Transport allowance (UGX)", "type": "money", "req": "No", "src": "B2-16", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-17", "label": "Other allowances (UGX and what for)", "type": "text", "req": "No", "src": "B2-17", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-18", "label": "Bonus / commission, average per month (UGX)", "type": "money", "req": "No", "src": "B2-18", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-19", "label": "Other regular income source", "type": "text", "req": "No", "src": "B2-19", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": "", "ph": "Side business, rental, etc."}, {"id": "B2-20", "label": "Other regular income amount (UGX)", "type": "money", "req": "No", "src": "B2-20", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-21", "label": "How is your salary paid?", "type": "choice", "req": "Yes", "src": "B2-21", "opts": ["Bank transfer", "Mobile money", "Cash"], "when": "salaried", "c8": "", "note": "Cash salary means more checks.", "valid": ""}, {"id": "B2-22", "label": "Salary bank name", "type": "text", "req": "Conditional", "src": "B2-22", "opts": [], "when": "bankSalary", "c8": "", "note": "", "valid": ""}, {"id": "B2-23", "label": "Salary account number", "type": "text", "req": "Conditional", "src": "B2-23", "opts": [], "when": "bankSalary", "c8": "", "note": "", "valid": ""}, {"id": "B2-24", "label": "NSSF number", "type": "text", "req": "Yes", "src": "B2-24", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-25", "label": "PAYE TIN", "type": "text", "req": "No", "src": "B2-25", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Business profile (P1)"}, {"id": "B1-1", "label": "Business / shop name", "type": "text", "req": "Yes", "src": "B1-1", "opts": [], "when": "selfemp", "c8": "8.7", "note": "", "valid": ""}, {"id": "B1-2", "label": "Business location matches GPS?", "type": "auto", "req": "Auto", "src": "B1-2", "opts": [], "when": "selfemp", "c8": "", "note": "Confirmed against A18.", "valid": ""}, {"id": "B1-3", "label": "Type of business", "type": "select", "req": "Yes", "src": "B1-3", "opts": ["Kirana / General", "Hardware", "Pharmacy", "Salon", "Bar", "Restaurant", "Electronics", "Agri-input", "Other"], "when": "selfemp", "c8": "8.7", "note": "", "valid": ""}, {"id": "B1-4", "label": "Years in current business", "type": "int", "req": "Yes", "src": "B1-4", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": "0 to 60; under 6 months declines in P1"}, {"id": "B1-5", "label": "Business registration status", "type": "choice", "req": "Yes", "src": "B1-5", "opts": ["Unregistered", "LC1 letter only", "Trading licence", "URSB registered"], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-6", "label": "Trading licence number", "type": "text", "req": "No", "src": "B1-6", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-7", "label": "URSB business number", "type": "text", "req": "No", "src": "B1-7", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-8", "label": "TIN", "type": "text", "req": "No", "src": "B1-8", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": "10-digit URA TIN"}, {"id": "B1-9", "label": "Shop size (sq ft or rooms)", "type": "text", "req": "No", "src": "B1-9", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-10", "label": "Premises ownership", "type": "choice", "req": "Yes", "src": "B1-10", "opts": ["Owned", "Rented", "Free use"], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-11", "label": "Monthly rent (UGX)", "type": "money", "req": "Conditional", "src": "B1-11", "opts": [], "when": "rented", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Other income"}, {"id": "L7-2", "label": "Describe your income", "type": "text", "req": "Yes", "src": "NEW", "opts": [], "when": "otherInc", "c8": "8.7", "note": "", "valid": ""}, {"id": "L7-3", "label": "Monthly income from it (UGX)", "type": "money", "req": "Yes", "src": "NEW", "opts": [], "when": "otherInc", "c8": "8.7", "note": "", "valid": ""}]}, {"id": "money", "name": "Cashflow and loans", "section": "Section A / B", "title": "Cashflow, deductions and loans", "sub": "", "fields": [{"id": "", "type": "heading", "label": "Deductions (P2)"}, {"id": "B2-26", "label": "Existing check-off deductions on payslip (UGX)", "type": "money", "req": "Yes", "src": "B2-26", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "B2-27", "label": "Lenders taking check-offs", "type": "list", "req": "Conditional", "src": "B2-27", "opts": [], "when": "checkoff", "c8": "", "note": "", "valid": "", "max": 5}, {"id": "B2-28", "label": "Statutory deductions: PAYE + NSSF + LST (UGX)", "type": "money", "req": "Yes", "src": "B2-28", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Business cashflow (P1)"}, {"id": "B1-12", "label": "Average daily sales (UGX)", "type": "money", "req": "Yes", "src": "B1-12", "opts": [], "when": "selfemp", "c8": "8.7", "note": "", "valid": ""}, {"id": "B1-13", "label": "Average daily expenses (UGX)", "type": "money", "req": "Yes", "src": "B1-13", "opts": [], "when": "selfemp", "c8": "8.7", "note": "", "valid": ""}, {"id": "B1-14", "label": "Average monthly net profit (UGX)", "type": "money", "req": "Yes", "src": "B1-14", "opts": [], "when": "selfemp", "c8": "8.7", "note": "", "valid": ""}, {"id": "B1-15", "label": "Share of sales via mobile money (%)", "type": "int", "req": "Yes", "src": "B1-15", "opts": [], "when": "selfemp", "c8": "8.7", "note": "", "valid": "0 to 100"}, {"id": "B1-16", "label": "Top 3 suppliers", "type": "list", "req": "Yes", "src": "B1-16", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": "", "max": 3}, {"id": "B1-17", "label": "Restock frequency (days)", "type": "int", "req": "Yes", "src": "B1-17", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": "1 to 30"}, {"id": "B1-18", "label": "Average inventory value held (UGX)", "type": "money", "req": "Yes", "src": "B1-18", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-19", "label": "Peak season months", "type": "multi", "req": "No", "src": "B1-19", "opts": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Mobile money and loans"}, {"id": "L8-1", "label": "Average mobile money received per month (UGX)", "type": "money", "req": "Yes", "src": "NEW", "opts": [], "when": null, "c8": "8.7", "note": "TerraGo Clause 8.7: mobile money transactional capacity.", "valid": ""}, {"id": "A28", "label": "Do you have any active loans?", "type": "choice", "req": "Yes", "src": "A28", "opts": ["Yes", "No"], "when": null, "c8": "8.7", "note": "", "valid": ""}, {"id": "A29", "label": "Active loans: lender, balance, monthly payment, status", "type": "loans", "req": "Conditional", "src": "A29", "opts": [], "when": "hasLoans", "c8": "8.7", "note": "Repeating block, 1 to 10. Cross-checked with CRB.", "valid": ""}, {"id": "A30", "label": "Has any loan ever been written off or gone to recovery?", "type": "choice", "req": "Yes", "src": "A30", "opts": ["Yes", "No"], "when": null, "c8": "", "note": "Yes routes to human review; not an automatic decline.", "valid": ""}, {"id": "", "type": "heading", "label": "Link to an AfrikCap retailer (P2)"}, {"id": "B2-34", "label": "Do you work for an AfrikCap-listed retailer?", "type": "choice", "req": "Yes", "src": "B2-34", "opts": ["Yes", "No"], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "B2-35", "label": "Retailer ID", "type": "text", "req": "Conditional", "src": "B2-35", "opts": [], "when": "retailerEmp", "c8": "", "note": "Live form: lookup from the retailer database.", "valid": ""}, {"id": "B2-36", "label": "Years working with this retailer", "type": "int", "req": "Conditional", "src": "B2-36", "opts": [], "when": "retailerEmp", "c8": "", "note": "", "valid": ""}, {"id": "B2-37", "label": "Retailer endorses the applicant", "type": "choice", "req": "Conditional", "src": "B2-37", "opts": ["Yes", "No"], "when": "retailerEmp", "c8": "", "note": "Retailer e-signs as character referee.", "valid": ""}]}, {"id": "land", "name": "Your land", "section": "Section B-13 · Land (TerraGo)", "title": "Your land", "sub": "", "fields": [{"id": "", "type": "heading", "label": "TerraGo estate plot"}, {"id": "L9-1", "label": "Plots to visit: county, sub-county, plot", "type": "plots", "req": "Yes", "src": "NEW", "opts": [], "when": "estate", "c8": "", "note": "Dropdowns fed from the plots and prices TerraGo sets in the partner portal. Several plots allowed.", "valid": ""}, {"id": "L9-2", "label": "Preferred site visit date", "type": "date", "req": "Yes", "src": "NEW", "opts": [], "when": "estate", "c8": "", "note": "", "valid": ""}, {"id": "L9-3", "label": "Preferred site visit time", "type": "time", "req": "Yes", "src": "NEW", "opts": [], "when": "estate", "c8": "", "note": "", "valid": ""}, {"id": "L9-4", "label": "Plan length", "type": "choice", "req": "Yes", "src": "NEW (maps B2-30 / B1-21 tenor)", "opts": ["12 months", "24 months"], "when": "estate", "c8": "", "note": "", "valid": ""}, {"id": "L9-5", "label": "Payment frequency", "type": "choice", "req": "Yes", "src": "NEW (maps B1-23 repayment frequency)", "opts": ["Daily", "Weekly", "Monthly", "Quarterly"], "when": "estate", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Land you have found (Buy-to-Own)"}, {"id": "L9-10", "label": "District where the land is", "type": "text", "req": "Yes", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-11", "label": "Sub-county", "type": "text", "req": "Yes", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-12", "label": "Village", "type": "text", "req": "Yes", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-13", "label": "Plot size", "type": "text", "req": "No", "src": "NEW (as B6-9)", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": "", "ph": "e.g. 50 x 100 ft"}, {"id": "L9-14", "label": "Asking price (UGX)", "type": "money", "req": "Yes", "src": "NEW (as B6-15)", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-15", "label": "Deposit you can pay now (UGX)", "type": "money", "req": "Yes", "src": "NEW (as B6-16)", "opts": [], "when": "b2o", "c8": "", "note": "Warning, not a block, if under 20% of L9-14.", "valid": ""}, {"id": "L9-16", "label": "Valuation fee (2.5% of price)", "type": "auto", "req": "Auto", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "Paid by the customer to an independent valuer; non-refundable; AfrikCap collects no fee.", "valid": ""}, {"id": "L9-17", "label": "Seller name", "type": "text", "req": "No", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-18", "label": "Seller phone", "type": "phone", "req": "No", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-20", "label": "Does the land have a registered title?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Yes", "No", "Don't know"], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-21", "label": "Title type", "type": "choice", "req": "Conditional", "src": "NEW (as B6-5)", "opts": ["Mailo", "Freehold", "Leasehold", "Customary CCO"], "when": "titled", "c8": "", "note": "", "valid": ""}, {"id": "L9-22", "label": "Title number", "type": "text", "req": "No", "src": "NEW (as B6-6)", "opts": [], "when": "titled", "c8": "", "note": "", "valid": ""}, {"id": "L9-23", "label": "Are there tenants living on it (kibanja)?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Yes", "No", "Don't know"], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-24", "label": "Is any of it wetland?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Yes", "No", "Don't know"], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-25", "label": "Any caveat, court case or family succession dispute?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Yes", "No", "Don't know"], "when": "b2o", "c8": "", "note": "Risky answers to L9-20 to L9-25 warn the customer and flag the file for TerraGo; they never block.", "valid": ""}, {"id": "L9-26", "label": "Plan length", "type": "choice", "req": "Yes", "src": "NEW (maps B2-30 / B1-21 tenor)", "opts": ["12 months", "24 months", "36 months", "48 months"], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "L9-27", "label": "Payment frequency", "type": "choice", "req": "Yes", "src": "NEW (maps B1-23)", "opts": ["Daily", "Weekly", "Monthly", "Quarterly"], "when": "b2o", "c8": "", "note": "To confirm with TerraGo which frequencies apply.", "valid": ""}, {"id": "L9-28", "label": "Preferred date for TerraGo to view the land", "type": "date", "req": "Yes", "src": "NEW", "opts": [], "when": "b2o", "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Paying TerraGo"}, {"id": "L9-30", "label": "Amount to finance (UGX)", "type": "auto", "req": "Auto", "src": "NEW (maps B2-29 / B1-20 loan amount)", "opts": [], "when": null, "c8": "", "note": "Estate: first chosen plot’s cash price. Buy-to-Own: price minus deposit.", "valid": ""}, {"id": "L9-31", "label": "How will you pay instalments?", "type": "choice", "req": "Yes", "src": "NEW (maps B2-32 repayment via)", "opts": ["MTN Mobile Money", "Airtel Money", "Card", "Standing order"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L9-32", "label": "Payment goes to", "type": "auto", "req": "Auto", "src": "NEW (maps B1-24 / B1-25 direct disbursement)", "opts": [], "when": null, "c8": "", "note": "Always paid directly to TerraGo; AfrikCap never holds funds.", "valid": ""}, {"id": "L9-33", "label": "Affordability check", "type": "auto", "req": "Auto", "src": "NEW (maps B2-33; gate G9)", "opts": [], "when": null, "c8": "", "note": "Runs once TerraGo’s plan amount is known.", "valid": ""}]}, {"id": "plans", "name": "Your plans", "section": "Section B-13 · Land (TerraGo)", "title": "Your plans", "sub": "", "fields": [{"id": "L10-1", "label": "What is the land for?", "type": "choice", "req": "Yes", "src": "NEW (maps B2-31 purpose)", "opts": ["Home", "Farming", "Investment", "Business premises"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L10-2", "label": "Tell us how you will use the land", "type": "textarea", "req": "Yes", "src": "NEW (maps B1-22 specific use)", "opts": [], "when": null, "c8": "", "note": "", "valid": "", "ph": "e.g. build a family home within 2 years"}, {"id": "L10-3", "label": "When do you plan to buy?", "type": "choice", "req": "Yes", "src": "NEW", "opts": ["Within 1 month", "1–3 months", "3–6 months", "Later"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L10-4", "label": "How did you hear about us?", "type": "choice", "req": "No", "src": "NEW", "opts": ["WhatsApp", "Facebook or Instagram", "Friend or family", "Field agent", "Other"], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "", "type": "heading", "label": "Guarantor (rule R4: amount UGX 10M or more)"}, {"id": "R4-1", "label": "Guarantor full name", "type": "text", "req": "Conditional", "src": "Rule R4", "opts": [], "when": "guarantor", "c8": "", "note": "", "valid": ""}, {"id": "R4-2", "label": "Guarantor NIN", "type": "nin", "req": "Conditional", "src": "Rule R4", "opts": [], "when": "guarantor", "c8": "", "note": "", "valid": ""}, {"id": "R4-3", "label": "Guarantor phone", "type": "phone", "req": "Conditional", "src": "Rule R4", "opts": [], "when": "guarantor", "c8": "", "note": "", "valid": ""}, {"id": "R4-4", "label": "Guarantor’s next of kin: name", "type": "text", "req": "Conditional", "src": "Rule R4", "opts": [], "when": "guarantor", "c8": "", "note": "", "valid": ""}, {"id": "R4-5", "label": "Guarantor’s next of kin: phone", "type": "phone", "req": "Conditional", "src": "Rule R4", "opts": [], "when": "guarantor", "c8": "", "note": "", "valid": ""}]}, {"id": "docs", "name": "Documents", "section": "Section C · Documents", "title": "Documents", "sub": "National ID photos and your selfie were taken in Step 6. Uploaded statements may be read by AI to give feedback; this never blocks your application.", "fields": [{"id": "D6", "label": "Last 3 months payslips", "type": "upload", "req": "Yes", "src": "D6 (P2: M)", "opts": [], "when": "salaried", "c8": "8.7", "note": "", "valid": ""}, {"id": "D7", "label": "Employer introduction letter", "type": "upload", "req": "Yes", "src": "D7 (P2: M)", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "D10", "label": "NSSF printout", "type": "upload", "req": "Yes", "src": "D10 (P2: M)", "opts": [], "when": "salaried", "c8": "", "note": "", "valid": ""}, {"id": "D8", "label": "Last 6 months bank statement", "type": "upload", "req": "No", "src": "D8 (P2: M, P1: O)", "opts": [], "when": null, "c8": "8.7", "note": "Mandatory for salaried applicants.", "valid": ""}, {"id": "D9", "label": "Last 6 months mobile money statement", "type": "upload", "req": "No", "src": "D9 (P1: M, P2: O)", "opts": [], "when": null, "c8": "8.7", "note": "Mandatory for self-employed and Business applicants.", "valid": ""}, {"id": "B1-26", "label": "Shop photos: front, inside, stock shelves (min 3)", "type": "upload", "req": "Yes", "src": "B1-26 / D15 (P1: M)", "opts": [], "when": "selfemp", "c8": "", "note": "Agent captures during the visit.", "valid": ""}, {"id": "B1-27", "label": "Walk-through video, up to 60 seconds", "type": "upload", "req": "No", "src": "B1-27", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "B1-28", "label": "LC-1 letter", "type": "upload", "req": "Conditional", "src": "B1-28", "opts": [], "when": "unregistered", "c8": "", "note": "", "valid": ""}, {"id": "B1-29", "label": "Trading licence / URSB certificate", "type": "upload", "req": "Conditional", "src": "B1-29 / D11", "opts": [], "when": "hasLicence", "c8": "", "note": "", "valid": ""}, {"id": "D12", "label": "TIN certificate", "type": "upload", "req": "No", "src": "D12 (P1/P2: O)", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "D13", "label": "URA tax clearance", "type": "upload", "req": "No", "src": "D13 (P1: O)", "opts": [], "when": "selfemp", "c8": "", "note": "", "valid": ""}, {"id": "D3", "label": "Passport or alien card", "type": "upload", "req": "Conditional", "src": "D3", "opts": [], "when": "nonUgandan", "c8": "", "note": "", "valid": ""}, {"id": "D4", "label": "Spouse ID and consent", "type": "upload", "req": "Conditional", "src": "D4", "opts": [], "when": "spouseDoc", "c8": "", "note": "", "valid": ""}, {"id": "D5", "label": "Next of kin ID", "type": "upload", "req": "No", "src": "D5 (O)", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "D23", "label": "Copy of the land title or search report", "type": "upload", "req": "No", "src": "D23 (as P6)", "opts": [], "when": "b2o", "c8": "", "note": "Helps TerraGo’s title and encumbrance check.", "valid": ""}]}, {"id": "area", "name": "Preferred area", "section": "Section B-13 · Land (TerraGo)", "title": "One last question", "sub": "This helps TerraGo show you the right land.", "fields": [{"id": "L12-1", "label": "If you were to buy land, which area would you prefer?", "type": "multi", "req": "Yes", "src": "NEW (final question)", "opts": ["Zirobwe, Luwero (Uhuru Estate)", "Kisoga, Mukono (Milima Estate)", "Bara Estate", "Kampala and nearby districts (land I find myself)", "Other"], "when": null, "c8": "", "note": "Options to be kept in line with TerraGo’s estates in the partner portal.", "valid": "", "help": "Choose all that apply."}, {"id": "L12-2", "label": "Other area: district and place", "type": "text", "req": "Conditional", "src": "NEW", "opts": [], "when": "otherArea", "c8": "", "note": "", "valid": ""}]}, {"id": "consent", "name": "Consents", "section": "Section D · Consents", "title": "Consents and signature", "sub": "Nothing is ticked for you. Agents read each consent aloud in the customer’s language.", "fields": [{"id": "A31", "label": "I agree to AfrikCap processing my data under the Data Protection and Privacy Act.", "type": "check", "req": "Yes", "src": "A31", "opts": [], "when": null, "c8": "", "note": "Gate G7 / H11.", "valid": ""}, {"id": "A32", "label": "I agree to a credit reference (CRB) check.", "type": "check", "req": "Yes", "src": "A32", "opts": [], "when": null, "c8": "", "note": "Gate G10: cannot proceed without it.", "valid": ""}, {"id": "A33", "label": "I agree that AfrikCap may share my application, ID images, verification results and score with TerraGo Real Estate Limited so it can arrange site visits and offer me land on a payment plan.", "type": "check", "req": "Yes", "src": "A33 (names TerraGo)", "opts": [], "when": null, "c8": "", "note": "A33 lists the named partner at signing; here it names TerraGo.", "valid": ""}, {"id": "L13-1", "label": "I agree to my data being stored and processed outside Uganda.", "type": "check", "req": "Yes", "src": "Live form consent (Section 19)", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L13-2", "label": "The terms and my repayment obligations have been explained to me.", "type": "check", "req": "Yes", "src": "Live form consent", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L13-3", "label": "Send me marketing messages.", "type": "check", "req": "No", "src": "Live form consent", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L13-4", "label": "Applicant e-signature", "type": "sign", "req": "Yes", "src": "Stage 4 e-signature", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L13-5", "label": "Agent signature (witness)", "type": "sign", "req": "Yes", "src": "Stage 4 e-signature", "opts": [], "when": "agent", "c8": "", "note": "", "valid": ""}]}, {"id": "review", "name": "Review", "section": "Section E · Agent notes and submit", "title": "Check and submit", "sub": "", "fields": [{"id": "E1", "label": "Agent notes", "type": "textarea", "req": "No", "src": "Section E", "opts": [], "when": "agent", "c8": "", "note": "", "valid": ""}, {"id": "A34", "label": "Sales agent ID", "type": "auto", "req": "Auto", "src": "A34", "opts": [], "when": "agent", "c8": "", "note": "", "valid": ""}, {"id": "A35", "label": "Agent territory / branch", "type": "auto", "req": "Auto", "src": "A35", "opts": [], "when": "agent", "c8": "", "note": "", "valid": ""}, {"id": "A36", "label": "Application timestamp", "type": "auto", "req": "Auto", "src": "A36", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "A37", "label": "Device ID", "type": "auto", "req": "Auto", "src": "A37", "opts": [], "when": null, "c8": "", "note": "", "valid": ""}, {"id": "L14-1", "label": "AfrikCap score, band and itemised reasons", "type": "auto", "req": "Auto", "src": "NEW (Stage 6)", "opts": [], "when": null, "c8": "8.6", "note": "Added after submission; never shown as a question.", "valid": ""}]}], "when": {"agent": "Agent flow only", "nonUgandan": "A7 Nationality is not Ugandan (rule R2)", "married": "A5 Marital status is Married (rule R3)", "ind": "L0-1 Loan type is Individual", "salaried": "Individual, and L7-1 is Salary or Both", "selfemp": "Business loan, or Individual with L7-1 Own business or Both", "otherInc": "Individual, and L7-1 is Other", "notGovt": "Salaried, and B2-4 is not Govt (rule R5)", "govt": "Salaried, and B2-4 is Govt (rule R5)", "contract": "Salaried, and B2-4 is Contract", "bankSalary": "Salaried, and B2-21 is Bank transfer", "checkoff": "Salaried, and B2-26 is more than 0", "retailerEmp": "Salaried, and B2-34 is Yes", "rented": "Self-employed or Business, and B1-10 is Rented", "unregistered": "Self-employed or Business, and B1-5 is Unregistered", "hasLicence": "Self-employed or Business, and B1-6 is filled in", "hasLoans": "A28 is Yes (rule R1)", "estate": "L0-2 is TerraGo estate plot", "b2o": "L0-2 is Buy-to-Own", "titled": "Buy-to-Own, and L9-20 is Yes", "guarantor": "Amount to finance is UGX 10,000,000 or more (rule R4)", "spouseDoc": "Married, and amount to finance is more than UGX 10,000,000", "otherArea": "L12-1 includes Other"}};</script>
+<script>
+(function () {
+  'use strict';
+  // Free navigation for demos: every step is clickable and Continue never blocks.
+  // Set to false to switch the required-field checks back on.
+  var FREE = true;
+
+  var SPEC = window.__SPEC__, STEPS = SPEC.steps;
+  var INV = {
+    Luwero: { Zirobwe: [
+      { id: 'U07', l: 'Uhuru Estate · Plot 07', p: 14219000 },
+      { id: 'U14', l: 'Uhuru Estate · Plot 14', p: 14219000 },
+      { id: 'U22', l: 'Uhuru Estate · Plot 22', p: 14219000 } ] },
+    Mukono: { Ntenjeru: [
+      { id: 'M03', l: 'Milima Estate · Plot 03', p: 16435356 },
+      { id: 'M11', l: 'Milima Estate · Plot 11', p: 16435356 } ] }
+  };
+  var C8 = [['8.1', 'Name, phone, email'], ['8.2', 'National ID images'], ['8.3', 'NIN verification'], ['8.4', 'Mobile money number'],
+    ['8.5', 'GPS location'], ['8.6', 'Score, band and reasons'], ['8.7', 'Income, activity, debts'], ['8.8', 'District, age, gender, marital status, dependants']];
+  var TRIGGERS = { 'A3': 1, 'B2-26': 1, 'B1-6': 1, 'L9-14': 1, 'L9-15': 1, 'A1': 1 };
+  var MONEY = {};
+  STEPS.forEach(function (s) { s.fields.forEach(function (x) { if (x.type === 'money') MONEY[x.id] = 1; }); });
+
+  // ---------- State ----------
+  var S;
+  function blank() {
+    return { step: 0, f: {}, plots: [{ county: '', sub: '', plot: '' }], loans: [{}], otp: false, nira: '', gps: '', seen: { 0: true },
+      mode: /mode=agent/i.test(location.search) ? 'Agent' : 'Online' };
+  }
+  S = blank();
+
+  // ---------- Helpers ----------
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fv(k) { return S.f[k]; }
+  function num(k) { return Number(String(S.f[k] || '').replace(/,/g, '')) || 0; }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function age() { var d = S.f['A3']; if (!d) return null; var b = new Date(d), n = new Date(), a = n.getFullYear() - b.getFullYear(), m = n.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--; return a; }
+  function dmy(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
+  function src() { return fv('L7-1'); }
+  function plotObj(p) { if (!p.plot || !INV[p.county] || !INV[p.county][p.sub]) return null; return INV[p.county][p.sub].filter(function (x) { return x.id === p.plot; })[0] || null; }
+  function amount() {
+    if (fv('L0-2') === 'b2o') return Math.max(num('L9-14') - num('L9-15'), 0);
+    var p = S.plots.map(plotObj).filter(Boolean)[0];
+    return p ? p.p : 0;
+  }
+  function risky() { return fv('L9-20') === 'No' || fv('L9-20') === "Don't know" || fv('L9-23') === 'Yes' || fv('L9-24') === 'Yes' || fv('L9-25') === 'Yes'; }
+
+  var C = {
+    agent: function () { return S.mode === 'Agent'; },
+    nonUgandan: function () { return !!fv('A7') && fv('A7') !== 'Ugandan'; },
+    married: function () { return fv('A5') === 'Married'; },
+    ind: function () { return fv('L0-1') === 'Individual'; },
+    salaried: function () { return C.ind() && (src() === 'Salary' || src() === 'Both'); },
+    selfemp: function () { return fv('L0-1') === 'Business' || (C.ind() && (src() === 'Own business' || src() === 'Both')); },
+    otherInc: function () { return C.ind() && src() === 'Other'; },
+    notGovt: function () { return C.salaried() && fv('B2-4') !== 'Govt'; },
+    govt: function () { return C.salaried() && fv('B2-4') === 'Govt'; },
+    contract: function () { return C.salaried() && fv('B2-4') === 'Contract'; },
+    bankSalary: function () { return C.salaried() && fv('B2-21') === 'Bank transfer'; },
+    checkoff: function () { return C.salaried() && num('B2-26') > 0; },
+    retailerEmp: function () { return C.salaried() && fv('B2-34') === 'Yes'; },
+    rented: function () { return C.selfemp() && fv('B1-10') === 'Rented'; },
+    unregistered: function () { return C.selfemp() && fv('B1-5') === 'Unregistered'; },
+    hasLicence: function () { return C.selfemp() && !!fv('B1-6'); },
+    hasLoans: function () { return fv('A28') === 'Yes'; },
+    estate: function () { return fv('L0-2') !== 'b2o'; },
+    b2o: function () { return fv('L0-2') === 'b2o'; },
+    titled: function () { return C.b2o() && fv('L9-20') === 'Yes'; },
+    guarantor: function () { return amount() >= 10000000; },
+    spouseDoc: function () { return C.married() && amount() > 10000000; },
+    otherArea: function () { return (fv('L12-1') || []).indexOf('Other') >= 0; }
+  };
+  function visible(x) { return x.type !== 'heading' && (!x.when || C[x.when]()); }
+
+  var AUTO = {
+    'LP-TYPE': function () { return 'P13 Land financing (TerraGo)'; },
+    'L2-1': function () { var a = age(); return a === null ? 'Worked out from your date of birth' : a + ' years' + (a < 18 || a > 70 ? ' — must be 18 to 70' : ''); },
+    'A12': function () { return S.otp && fv('A1') ? String(fv('A1')).toUpperCase() + ' (demo lookup)' : 'Looked up from the mobile money network'; },
+    'B1-2': function () { return S.gps ? 'Matches GPS captured in Step 4' : 'Checked once GPS is captured'; },
+    'L9-16': function () { return num('L9-14') ? 'About UGX ' + fmt(Math.round(num('L9-14') * 0.025)) : 'Worked out from the asking price'; },
+    'L9-30': function () { var a = amount(); return a ? 'UGX ' + fmt(a) : (C.b2o() ? 'Asking price minus deposit' : 'Price of the first plot you choose'); },
+    'L9-32': function () { return 'TerraGo Real Estate Limited, directly'; },
+    'L9-33': function () { return 'Checked once TerraGo sets the plan amount'; },
+    'A34': function () { return 'AG-DEMO-014'; },
+    'A35': function () { return 'Kampala Central (demo)'; },
+    'A36': function () { var d = new Date(); return dmy(d.toISOString().slice(0, 10)) + ' ' + d.toTimeString().slice(0, 5); },
+    'A37': function () { return 'This browser (demo)'; },
+    'L14-1': function () { return 'Added after you submit'; }
+  };
+
+  function filled(x) {
+    var v = fv(x.id);
+    switch (x.type) {
+      case 'auto': case 'nira': return true;
+      case 'otp': return !!v && S.otp;
+      case 'gps': return !!S.gps;
+      case 'upload': case 'check': case 'sign': return !!v;
+      case 'multi': case 'list': return !!v && v.length > 0 && v.some(function (e) { return String(e).trim(); });
+      case 'plots': return S.plots.some(function (p) { return p.plot; });
+      case 'loans': return S.loans.some(function (l) { return l.lender; });
+      default: return v != null && String(v).trim() !== '';
+    }
+  }
+  function isReq(x) { return x.req === 'Yes' || x.req === 'Conditional'; }
+  function missing(si) {
+    var m = [];
+    STEPS[si].fields.forEach(function (x) { if (visible(x) && isReq(x) && !filled(x)) m.push(x.label.replace(/\?$/, '')); });
+    if (STEPS[si].id === 'identity' && fv('A3')) { var a = age(); if (a < 18 || a > 70) m.push('age must be 18 to 70'); }
+    if (STEPS[si].id === 'id' && fv('A2') && !/^C[MF][A-Z0-9]{12}$/.test(fv('A2'))) m.push('NIN must be CM or CF followed by 12 characters');
+    return m;
+  }
+
+  // ---------- Field rendering ----------
+  var WIDE = { textarea: 1, choice: 1, multi: 1, upload: 1, plots: 1, loans: 1, list: 1, check: 1, sign: 1, track: 1, otp: 1, gps: 1, nira: 1 };
+  function lbl(x) {
+    return '<span class="lbl">' + esc(x.label) + (x.req === 'No' ? ' <span class="opt">(optional)</span>' : '') + '</span>';
+  }
+  function help(x) { return x.help ? '<span class="help">' + esc(x.help) + '</span>' : ''; }
+  function input(x, type, extra) {
+    return '<input class="in" type="' + type + '" data-k="' + x.id + '" value="' + esc(fv(x.id) || '') + '"' + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (extra || '') + '>';
+  }
+  function chips(id, opts, multi) {
+    var cur = fv(id);
+    return '<div class="chips">' + opts.map(function (o) {
+      var on = multi ? (cur || []).indexOf(o) >= 0 : cur === o;
+      return '<button type="button" class="chip" data-act="' + (multi ? 'multi' : 'chip') + '" data-k="' + id + '" data-v="' + esc(o) + '" aria-pressed="' + on + '">' + esc(o) + '</button>';
+    }).join('') + '</div>';
+  }
+  function field(x) {
+    var t = x.type, w = WIDE[t] ? ' wide' : '', h = '';
+    switch (t) {
+      case 'text': case 'phone': case 'email': case 'date': case 'time': case 'int': case 'nin': case 'money':
+        var it = { text: 'text', phone: 'tel', email: 'email', date: 'date', time: 'time', int: 'number', nin: 'text', money: 'text' }[t];
+        var ex = t === 'money' ? ' inputmode="numeric"' : t === 'int' ? ' inputmode="numeric" min="0"' : t === 'nin' ? ' maxlength="14" autocapitalize="characters" class="in mono-in"' : '';
+        if (t === 'nin') return '<label class="fld' + w + '">' + lbl(x) + '<input class="in mono-in" type="text" data-k="' + x.id + '" value="' + esc(fv(x.id) || '') + '" maxlength="14" autocapitalize="characters" placeholder="CM or CF + 12 characters">' + help(x) + '</label>';
+        return '<label class="fld' + w + '">' + lbl(x) + input(x, it, ex) + help(x) + '</label>';
+      case 'textarea':
+        return '<label class="fld wide">' + lbl(x) + '<textarea class="in" rows="3" data-k="' + x.id + '"' + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + '>' + esc(fv(x.id) || '') + '</textarea></label>';
+      case 'select':
+        return '<label class="fld">' + lbl(x) + '<select class="in" data-k="' + x.id + '" data-act="sel"><option value="">Select</option>' +
+          x.opts.map(function (o) { return '<option' + (fv(x.id) === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + help(x) + '</label>';
+      case 'choice':
+        return '<div class="fld wide">' + lbl(x) + chips(x.id, x.opts, false) + help(x) + '</div>';
+      case 'multi':
+        return '<div class="fld wide">' + lbl(x) + help(x) + chips(x.id, x.opts, true) + '</div>';
+      case 'track':
+        var T = [{ id: 'estate', t: 'A plot in a TerraGo estate', b: 'Choose a surveyed plot. No deposit. Pay daily, weekly, monthly or quarterly over 12 or 24 months.' },
+          { id: 'b2o', t: 'Land I have found myself (Buy-to-Own)', b: 'TerraGo checks the land and buys it for you. Pay at least 20% deposit, then the rest over 12 to 48 months.' }];
+        return '<div class="fld wide">' + lbl(x) + '<div class="tracks">' + T.map(function (o) {
+          return '<button type="button" class="track" data-act="chip" data-k="' + x.id + '" data-v="' + o.id + '" aria-pressed="' + (fv(x.id) === o.id) + '"><b>' + o.t + '</b><span>' + o.b + '</span></button>';
+        }).join('') + '</div></div>';
+      case 'upload':
+        return '<button type="button" class="up wide" data-act="up" data-k="' + x.id + '"><span>' + esc(x.label) + (x.req === 'No' ? ' <span class="opt">(optional)</span>' : '') + '</span><em>' + (fv(x.id) ? 'Added ✓' : 'Add file') + '</em></button>';
+      case 'gps':
+        return '<div class="fld wide">' + lbl(x) + '<button type="button" class="up" data-act="gps"><span>Share my current location</span><em>' + (S.gps ? 'Captured ✓' : 'Allow') + '</em></button>' +
+          (S.gps ? '<span class="help">Location: ' + esc(S.gps) + '</span>' : '') + '</div>';
+      case 'otp':
+        return '<div class="fld wide">' + lbl(x) + '<div class="inrow"><input class="in" type="tel" data-k="' + x.id + '" value="' + esc(fv(x.id) || '') + '" placeholder="07XX XXX XXX">' +
+          '<button type="button" class="ghost" data-act="otp">' + (S.otp ? 'Verified ✓' : 'Send code') + '</button></div>' +
+          '<span class="help">' + (S.otp ? 'Phone verified by one-time code (demo).' : 'We send a one-time code to confirm the number is yours.') + '</span></div>';
+      case 'nira':
+        return '<div class="fld wide">' + lbl(x) + '<div class="inrow"><button type="button" class="ghost" data-act="nira">Check NIN with NIRA</button>' +
+          (S.nira ? '<span class="pill">' + esc(S.nira) + '</span>' : '') + '</div><span class="help">A pending check does not stop your application.</span></div>';
+      case 'auto':
+        return '<div class="fld auto">' + '<span class="lbl">' + esc(x.label) + '</span><div class="autov">' + esc(AUTO[x.id] ? AUTO[x.id]() : 'Set by the system') + '</div></div>';
+      case 'check':
+        return '<label class="ck wide"><input type="checkbox" data-act="ck" data-k="' + x.id + '"' + (fv(x.id) ? ' checked' : '') + '><span>' + esc(x.label) + (x.req === 'No' ? ' <span class="opt">(optional)</span>' : '') + '</span></label>';
+      case 'sign':
+        return '<div class="fld">' + lbl(x) + '<button type="button" class="sig" data-act="up" data-k="' + x.id + '" aria-pressed="' + !!fv(x.id) + '">' + (fv(x.id) ? 'Signed ✓' : 'Tap to sign') + '</button></div>';
+      case 'list':
+        var arr = fv(x.id) || [''];
+        return '<div class="fld wide">' + lbl(x) + arr.map(function (v, i) {
+          return '<div class="inrow"><input class="in" type="text" data-list="' + x.id + '" data-i="' + i + '" value="' + esc(v) + '" placeholder="' + (i + 1) + '">' +
+            (arr.length > 1 ? '<button type="button" class="link-red" data-act="listrm" data-k="' + x.id + '" data-i="' + i + '">Remove</button>' : '') + '</div>';
+        }).join('') + (arr.length < (x.max || 5) ? '<button type="button" class="ghost" data-act="listadd" data-k="' + x.id + '">+ Add another</button>' : '') + '</div>';
+      case 'loans':
+        return '<div class="fld wide">' + lbl(x) + S.loans.map(function (l, i) {
+          return '<div class="card"><div class="cardh"><span class="mono">Loan ' + (i + 1) + '</span>' + (S.loans.length > 1 ? '<button type="button" class="link-red" data-act="loanrm" data-i="' + i + '">Remove</button>' : '') + '</div>' +
+            '<label class="fld"><span class="lbl">Lender</span><input class="in" data-loan="lender" data-i="' + i + '" value="' + esc(l.lender || '') + '"></label>' +
+            '<label class="fld"><span class="lbl">Balance (UGX)</span><input class="in" inputmode="numeric" data-loan="balance" data-i="' + i + '" value="' + esc(l.balance || '') + '"></label>' +
+            '<label class="fld"><span class="lbl">Monthly payment (UGX)</span><input class="in" inputmode="numeric" data-loan="emi" data-i="' + i + '" value="' + esc(l.emi || '') + '"></label>' +
+            '<label class="fld"><span class="lbl">Status</span><select class="in" data-loan="status" data-i="' + i + '"><option value="">Select</option>' +
+            ['Up to date', 'In arrears', 'Nearly paid off'].map(function (o) { return '<option' + (l.status === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label></div>';
+        }).join('') + (S.loans.length < 10 ? '<button type="button" class="ghost" data-act="loanadd">+ Add another loan</button>' : '') + '</div>';
+      case 'plots':
+        return '<div class="fld wide">' + lbl(x) + S.plots.map(function (p, i) {
+          var subs = p.county ? Object.keys(INV[p.county]) : [], pl = p.county && p.sub ? INV[p.county][p.sub] : [], ch = plotObj(p);
+          function o(v, l, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
+          return '<div class="card"><div class="cardh"><span class="mono">Plot ' + (i + 1) + '</span>' + (S.plots.length > 1 ? '<button type="button" class="link-red" data-act="plotrm" data-i="' + i + '">Remove</button>' : '') + '</div>' +
+            '<label class="fld"><span class="lbl">County</span><select class="in" data-plot="county" data-i="' + i + '">' + o('', 'Select county', !p.county) + Object.keys(INV).map(function (k) { return o(k, k, p.county === k); }).join('') + '</select></label>' +
+            '<label class="fld"><span class="lbl">Sub-county</span><select class="in" data-plot="sub" data-i="' + i + '">' + o('', p.county ? 'Select sub-county' : 'Pick a county first', !p.sub) + subs.map(function (k) { return o(k, k, p.sub === k); }).join('') + '</select></label>' +
+            '<label class="fld"><span class="lbl">Plot</span><select class="in" data-plot="plot" data-i="' + i + '">' + o('', p.sub ? 'Select plot' : 'Pick a sub-county first', !p.plot) + pl.map(function (z) { return o(z.id, z.l, p.plot === z.id); }).join('') + '</select></label>' +
+            (ch ? '<span class="help strong">Cash price UGX ' + fmt(ch.p) + ' (set by TerraGo)</span>' : '') + '</div>';
+        }).join('') + '<button type="button" class="ghost" data-act="plotadd">+ Add another plot</button></div>';
+    }
+    return '';
+  }
+  // Notices shown after particular fields
+  var AFTER = {
+    'A3': function () { var a = age(); return a !== null && (a < 18 || a > 70) ? '<div class="warn wide">Applicants must be 18 to 70.</div>' : ''; },
+    'L9-5': function () { return '<div class="note wide">No deposit on estate plots. Site visits are free. TerraGo confirms the visit date and the final plan after your visit.</div>'; },
+    'L9-15': function () { var p = num('L9-14'), d = num('L9-15'); return p && d < p * 0.2 ? '<div class="warn wide">TerraGo needs a deposit of at least 20% of the price (UGX ' + fmt(Math.ceil(p * 0.2)) + '). You can still apply.</div>' : ''; },
+    'L9-16': function () { return '<div class="warn wide">TerraGo charges a 2.5% valuation fee, paid to an independent valuer. It is non-refundable. AfrikCap does not collect any fee.</div>'; },
+    'L9-25': function () { return risky() ? '<div class="warn wide">TerraGo may not be able to buy this land. We will flag it for their team to check. You can still apply.</div>' : ''; },
+    'R4-1': function () { return ''; },
+    'L13-5': function () { return ''; }
+  };
+
+  function stepHTML(si) {
+    var s = STEPS[si], h = '<div class="scr"><h1>' + esc(s.title) + '</h1>';
+    var sub = s.sub;
+    if (s.id === 'land') sub = C.b2o() ? 'TerraGo checks the land and the title, buys it in its own name, and you pay over 12 to 48 months.' : 'Pick one or more TerraGo plots to see on a free site visit.';
+    if (s.id === 'plans' && C.guarantor()) sub = 'Because the amount is UGX 10 million or more, we also need a guarantor (rule R4).';
+    if (sub) h += '<p class="sub">' + esc(sub) + '</p>';
+    if (s.id === 'identity' && C.agent()) h += '<div class="note wide">You are filling this form on behalf of the borrower.</div>';
+    var fs = s.fields;
+    for (var i = 0; i < fs.length; i++) {
+      var x = fs[i];
+      if (x.type === 'heading') {
+        var any = false;
+        for (var j = i + 1; j < fs.length && fs[j].type !== 'heading'; j++) if (visible(fs[j])) { any = true; break; }
+        if (any) h += '<div class="sech">' + esc(x.label) + '</div>';
+        continue;
+      }
+      if (!visible(x)) continue;
+      h += field(x);
+      if (AFTER[x.id]) h += AFTER[x.id]();
+    }
+    if (s.id === 'work' && !fv('L0-1')) h += '<div class="note wide">Choose Individual or Business on the first step to see your income questions.</div>';
+    if (s.id === 'consent') h += '<p class="help wide">AfrikCap is not a lender and does not sell land. Land, prices and payment plans are offered by TerraGo Real Estate Limited, which makes all decisions on the sale.</p>';
+    if (s.id === 'review') h += reviewHTML();
+    return h + '</div>';
+  }
+
+  function answerText(x) {
+    var v = fv(x.id);
+    switch (x.type) {
+      case 'auto': return AUTO[x.id] ? AUTO[x.id]() : '';
+      case 'nira': return S.nira;
+      case 'gps': return S.gps;
+      case 'otp': return v ? v + (S.otp ? ' (verified)' : ' (not verified)') : '';
+      case 'upload': return v ? 'Added' : '';
+      case 'check': return v ? 'Agreed' : '';
+      case 'sign': return v ? 'Signed' : '';
+      case 'multi': case 'list': return v ? v.filter(Boolean).join(', ') : '';
+      case 'track': return v === 'estate' ? 'TerraGo estate plot' : v === 'b2o' ? 'Buy-to-Own' : '';
+      case 'date': return dmy(v);
+      case 'money': return v ? 'UGX ' + v : '';
+      case 'plots': return S.plots.map(plotObj).filter(Boolean).map(function (p) { return p.l; }).join('; ');
+      case 'loans': return S.loans.filter(function (l) { return l.lender; }).map(function (l) { return l.lender + (l.emi ? ' (UGX ' + l.emi + '/month)' : ''); }).join('; ');
+      default: return v || '';
+    }
+  }
+  function reviewHTML() {
+    var gaps = [];
+    for (var si = 0; si < STEPS.length - 1; si++) { var m = missing(si); if (m.length) gaps.push('<b>' + esc(STEPS[si].name) + ':</b> ' + esc(m.join(', '))); }
+    var h = '';
+    if (gaps.length) h += '<div class="warn wide">' + (FREE ? 'Demo mode lets you skip ahead. The live form would ask for these first:<br>' : 'Please complete:<br>') + gaps.join('<br>') + '</div>';
+    for (var sj = 0; sj < STEPS.length - 1; sj++) {
+      var rows = STEPS[sj].fields.filter(function (x) { return visible(x) && answerText(x); }).map(function (x) {
+        return '<div class="row"><span>' + esc(x.label.length > 60 ? x.label.slice(0, 57) + '…' : x.label) + '</span><span>' + esc(answerText(x)) + '</span></div>';
+      });
+      if (rows.length) h += '<div class="rvg wide"><div class="mono">' + esc(STEPS[sj].name) + '</div><div class="rv">' + rows.join('') + '</div></div>';
+    }
+    return h;
+  }
+  function doneHTML() {
+    var steps = ['AfrikCap checks your details and calls you within [CONTACT TIME].', 'TerraGo calls you to confirm the land and your site visit.',
+      'You visit the land with TerraGo’s team. There is no charge for the visit.', 'If you go ahead, TerraGo confirms your payment plan and sale agreement.'];
+    return '<div class="scr"><div class="done-ic wide"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B3B2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>' +
+      '<h1>Application sent</h1><p class="sub">Reference <b class="mono-in">LF-DEMO-0001</b>. We have emailed you a copy.</p>' +
+      '<div class="card wide"><span class="mono">What happens next</span>' + steps.map(function (t, i) { return '<div class="nx"><span class="mono">0' + (i + 1) + '</span><span>' + t + '</span></div>'; }).join('') + '</div>' +
+      '<p class="help wide">AfrikCap is not a lender and does not sell land. Land, prices and payment plans are offered by TerraGo Real Estate Limited.</p>' +
+      '<button type="button" class="ghost" data-act="restart">Start a new demo</button></div>';
+  }
+
+  // ---------- Page render ----------
+  var bodyEl = document.getElementById('body'), progEl = document.getElementById('prog'), navEl = document.getElementById('nav');
+  var stepsEl = document.getElementById('steps'), sumEl = document.getElementById('sum');
+  var DONE = STEPS.length;
+
+  function renderSteps() {
+    if (!stepsEl) return;
+    stepsEl.innerHTML = '<div class="mono" style="padding:0 12px 10px">Your application</div>' + STEPS.map(function (s, i) {
+      var cur = i === S.step, done = !cur && (S.step === DONE || !!S.seen[i]);
+      return '<button type="button" class="st' + (cur ? ' cur' : ' done') + '" data-act="goto" data-i="' + i + '"' + (cur ? ' aria-current="step"' : '') + '><i' + (!done && !cur ? ' class="todo"' : '') + '>' + (done ? '✓' : (i + 1)) + '</i>' + esc(s.name) + '</button>';
+    }).join('');
+  }
+  function c8done(k) {
+    if (k === '8.6') return S.step === DONE;
+    var any = false, ok = true;
+    STEPS.forEach(function (s) { s.fields.forEach(function (x) { if (x.c8 === k && visible(x) && isReq(x)) { any = true; if (!filled(x)) ok = false; } if (x.c8 === k && x.type === 'nira' && !S.nira) ok = false; }); });
+    return any && ok;
+  }
+  function renderSum() {
+    if (!sumEl) return;
+    var r = [], head = '';
+    function add(k, v) { if (v) r.push('<div class="row"><span>' + k + '</span><span>' + esc(v) + '</span></div>'); }
+    add('Applicant', fv('A1')); add('Loan type', fv('L0-1'));
+    add('Land', fv('L0-2') === 'estate' ? 'TerraGo estate plot' : fv('L0-2') === 'b2o' ? 'Buy-to-Own' : '');
+    var a = amount();
+    if (C.estate() && fv('L0-2')) {
+      var pl = S.plots.map(plotObj).filter(Boolean);
+      if (pl.length) head = '<span class="mono">Plot price (cash)</span><div class="big">UGX ' + fmt(pl[0].p) + '</div><span class="help">' + esc(pl.map(function (p) { return p.l; }).join(' · ')) + '</span>';
+      add('Site visit', fv('L9-2') ? dmy(fv('L9-2')) + (fv('L9-3') ? ' ' + fv('L9-3') : '') : '');
+      add('Plan', [fv('L9-4'), fv('L9-5')].filter(Boolean).join(', '));
+    } else if (C.b2o()) {
+      if (num('L9-14')) head = '<span class="mono">Amount to finance</span><div class="big">UGX ' + fmt(a) + '</div><span class="help">Price UGX ' + fmt(num('L9-14')) + ' · deposit UGX ' + fmt(num('L9-15')) + '</span>';
+      add('Land flag', risky() ? 'Needs TerraGo check' : '');
+      add('Plan', [fv('L9-26'), fv('L9-27')].filter(Boolean).join(', '));
+    }
+    add('Guarantor needed', C.guarantor() ? 'Yes (rule R4)' : '');
+    add('Preferred area', (fv('L12-1') || []).join(', '));
+    var req = 0, got = 0;
+    STEPS.forEach(function (s) { s.fields.forEach(function (x) { if (visible(x) && isReq(x) && x.type !== 'auto') { req++; if (filled(x)) got++; } }); });
+    var c8 = C8.filter(function (c) { return c8done(c[0]); }).length;
+    sumEl.innerHTML = '<div class="sbox">' + (head ? head + '<div style="height:8px"></div>' : '<span class="mono">Summary</span><p class="help" style="margin:6px 0 4px">Your choices appear here as you fill the form.</p>') + r.join('') +
+      '<div class="row"><span>Required answers</span><span>' + got + ' of ' + req + '</span></div></div>' +
+      '<div class="sbox"><span class="mono">What TerraGo receives · ' + c8 + ' of 8</span><div style="height:6px"></div>' +
+      C8.map(function (c, i) { var d = c8done(c[0]); return '<div class="row"><span>' + (i + 1) + '. ' + c[1] + '</span><span style="color:' + (d ? 'var(--green)' : '#8FA396') + '">' + (d ? '✓' : (c[0] === '8.6' ? 'on submit' : '○')) + '</span></div>'; }).join('') +
+      '<p class="help" style="margin-top:8px">Clause 8 of the AfrikCap–TerraGo agreement. A missing non-critical item never blocks a lead.</p></div>';
+  }
+  function render(scrollTop) {
+    var st = S.step, ae = document.activeElement, keep = null;
+    if (ae && ae.dataset && (ae.dataset.k || ae.dataset.list || ae.dataset.loan) && bodyEl.contains(ae)) {
+      keep = { k: ae.dataset.k, list: ae.dataset.list, loan: ae.dataset.loan, i: ae.dataset.i, s: ae.selectionStart, e: ae.selectionEnd };
+    }
+    if (st < DONE) S.seen[st] = true;
+    document.querySelectorAll('[data-act=mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.mode)); });
+    renderSteps(); renderSum();
+    progEl.style.display = st < DONE ? '' : 'none';
+    progEl.innerHTML = st < DONE ? '<div class="mono">Step ' + (st + 1) + ' of ' + DONE + ' · ' + esc(STEPS[st].name) + '<span class="psec"> · ' + esc(STEPS[st].section) + '</span></div><div class="bar"><i style="width:' + Math.round((st + 1) / DONE * 100) + '%"></i></div>' : '';
+    bodyEl.innerHTML = st < DONE ? stepHTML(st) : doneHTML();
+    navEl.style.display = st < DONE ? '' : 'none';
+    navEl.innerHTML = st < DONE ? '<div class="navb">' + (st > 0 ? '<button type="button" class="btn back" data-act="back">Back</button>' : '') +
+      '<button type="button" class="btn next" data-act="next">' + (st === DONE - 1 ? 'Submit application' : 'Continue') + '</button></div>' : '';
+    if (keep) {
+      var sel = keep.k ? '[data-k="' + keep.k + '"]' : keep.list ? '[data-list="' + keep.list + '"][data-i="' + keep.i + '"]' : '[data-loan="' + keep.loan + '"][data-i="' + keep.i + '"]';
+      var el = bodyEl.querySelector(sel);
+      if (el) { el.focus(); try { if (keep.s != null) el.setSelectionRange(keep.s, keep.e); } catch (e) { /* date inputs */ } }
+    }
+    if (scrollTop) { window.scrollTo(0, 0); bodyEl.scrollTop = 0; }
+  }
+
+  // ---------- Demo data ----------
+  function demoFill() {
+    var d = new Date(); d.setDate(d.getDate() + 3); var iso = d.toISOString().slice(0, 10);
+    var D = {
+      'L0-1': fv('L0-1') || 'Individual', 'L0-2': fv('L0-2') || 'estate',
+      'A1': 'Nakato Sarah Namuli', 'A3': '1990-04-12', 'A4': 'Female', 'A5': 'Married', 'A6': '3', 'A7': 'Ugandan',
+      'R3-1': 'Mukasa John Ssali', 'R3-2': 'CM8801011234AB', 'R3-3': '0752 000 222', 'R3-4': 'Yes',
+      'A8': '0772 000 111', 'A9': '0752 000 222', 'A10': 'sarah.demo@example.com', 'A11': '0772 000 111', 'L3-1': 'MTN', 'L3-2': 'Yes',
+      'A13': 'Wakiso', 'A14': 'Nansana', 'A15': 'Nabweru North', 'A16': 'Kazo', 'A17': 'Near the trading centre', 'A19': '6', 'A20': 'Rented',
+      'A21': 'Namuli Grace', 'A22': 'Sibling', 'A23': '0701 000 333',
+      'A2': 'CF900412345ABC', 'A25': true, 'A26': true, 'A27': true,
+      'L7-1': fv('L7-1') || 'Salary',
+      'B2-1': 'Demo Supplies Ltd', 'B2-2': 'Retail', 'B2-3': 'URSB 80020000000000', 'B2-4': 'Permanent', 'B2-5': 'Accounts assistant', 'B2-6': '2019-02-01', 'B2-8': 'Yes',
+      'B2-9': 'HR Officer (demo)', 'B2-10': '0414 000 444', 'B2-11': 'hr@example.com', 'B2-12': 'Plot 1, Demo Road, Kampala',
+      'B2-13': '2,500,000', 'B2-14': '1,950,000', 'B2-16': '150,000', 'B2-21': 'Bank transfer', 'B2-22': 'Demo Bank', 'B2-23': '0000000000', 'B2-24': 'NSSF000000', 'B2-25': '1000000000',
+      'B1-1': 'Namuli General Stores', 'B1-3': 'Kirana / General', 'B1-4': '5', 'B1-5': 'Trading licence', 'B1-6': 'TL-0000', 'B1-8': '1000000000', 'B1-9': '2 rooms', 'B1-10': 'Rented', 'B1-11': '400,000',
+      'L7-2': 'Rental income', 'L7-3': '800,000',
+      'B2-26': '0', 'B2-28': '450,000',
+      'B1-12': '350,000', 'B1-13': '220,000', 'B1-14': '1,800,000', 'B1-15': '60', 'B1-16': ['Supplier A (demo)', 'Supplier B (demo)'], 'B1-17': '7', 'B1-18': '6,000,000', 'B1-19': ['Dec', 'Jan'],
+      'L8-1': '2,400,000', 'A28': 'No', 'A30': 'No', 'B2-34': 'No',
+      'L9-2': iso, 'L9-3': '10:00', 'L9-4': '24 months', 'L9-5': 'Weekly',
+      'L9-10': 'Mukono', 'L9-11': 'Goma', 'L9-12': 'Seeta', 'L9-13': '50 x 100 ft', 'L9-14': '25,000,000', 'L9-15': '6,000,000',
+      'L9-20': 'Yes', 'L9-21': 'Mailo', 'L9-23': 'No', 'L9-24': 'No', 'L9-25': 'No', 'L9-26': '36 months', 'L9-27': 'Monthly', 'L9-28': iso,
+      'L9-31': 'MTN Mobile Money',
+      'L10-1': 'Home', 'L10-2': 'Build a family home within two years', 'L10-3': '1–3 months', 'L10-4': 'WhatsApp',
+      'R4-1': 'Okello Peter', 'R4-2': 'CM7505051234CD', 'R4-3': '0782 000 555', 'R4-4': 'Akello Mary', 'R4-5': '0783 000 666',
+      'D6': true, 'D7': true, 'D10': true, 'D8': true, 'D9': true, 'B1-26': true, 'B1-29': true, 'D4': true, 'D23': true,
+      'L12-1': ['Zirobwe, Luwero (Uhuru Estate)'],
+      'A31': true, 'A32': true, 'A33': true, 'L13-1': true, 'L13-2': true, 'L13-4': true, 'L13-5': true,
+      'E1': 'Customer prefers a weekend site visit.'
+    };
+    Object.keys(D).forEach(function (k) { S.f[k] = D[k]; });
+    S.plots = [{ county: 'Luwero', sub: 'Zirobwe', plot: 'U14' }];
+    S.loans = [{}]; S.otp = true; S.nira = 'Pending'; S.gps = '0.3926° N, 32.5260° E (demo)';
+    render(false);
+  }
+
+  // ---------- Events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+    var a = b.dataset.act, k = b.dataset.k, v = b.dataset.v, i = Number(b.dataset.i);
+    if (a === 'chip') { S.f[k] = S.f[k] === v ? '' : v; render(false); }
+    else if (a === 'multi') { var arr = (S.f[k] || []).slice(), p = arr.indexOf(v); if (p >= 0) arr.splice(p, 1); else arr.push(v); S.f[k] = arr; render(false); }
+    else if (a === 'up') { S.f[k] = !S.f[k]; render(false); }
+    else if (a === 'gps') { S.gps = '0.3926° N, 32.5260° E (demo)'; render(false); }
+    else if (a === 'otp') { if (S.f['A8']) { S.otp = true; } render(false); }
+    else if (a === 'nira') { S.nira = /^C[MF][A-Z0-9]{12}$/.test(S.f['A2'] || '') ? 'Pending' : 'Enter a valid NIN first'; render(false); }
+    else if (a === 'listadd') { S.f[k] = (S.f[k] || ['']).concat(['']); render(false); }
+    else if (a === 'listrm') { S.f[k] = (S.f[k] || []).filter(function (_, j) { return j !== i; }); render(false); }
+    else if (a === 'loanadd') { S.loans.push({}); render(false); }
+    else if (a === 'loanrm') { S.loans.splice(i, 1); render(false); }
+    else if (a === 'plotadd') { S.plots.push({ county: '', sub: '', plot: '' }); render(false); }
+    else if (a === 'plotrm') { S.plots.splice(i, 1); render(false); }
+    else if (a === 'mode') { S.mode = v; render(false); }
+    else if (a === 'demo') { demoFill(); }
+    else if (a === 'restart') { var mode = S.mode; S = blank(); S.mode = mode; render(true); }
+    else if (a === 'goto') { S.step = i; render(true); }
+    else if (a === 'back') { S.step = Math.max(S.step - 1, 0); render(true); }
+    else if (a === 'next') {
+      if (!FREE && S.step < DONE - 1 && missing(S.step).length) { alert('Please add: ' + missing(S.step).join(', ')); return; }
+      S.step++;
+      if (S.step < DONE && STEPS[S.step].id === 'contact' && !S.f['A11'] && S.f['A8']) S.f['A11'] = S.f['A8'];
+      render(true);
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, d = t.dataset || {};
+    if (d.list) { var arr = (S.f[d.list] || ['']).slice(); arr[Number(d.i)] = t.value; S.f[d.list] = arr; renderSum(); return; }
+    if (d.loan) { var val = t.value; if (d.loan !== 'lender' && d.loan !== 'status') { var dd = val.replace(/\D/g, ''); val = dd ? Number(dd).toLocaleString('en-US') : ''; t.value = val; } S.loans[Number(d.i)][d.loan] = val; renderSum(); return; }
+    if (!d.k || d.act) return;
+    var v = t.value;
+    if (MONEY[d.k]) { var n = v.replace(/\D/g, ''); v = n ? Number(n).toLocaleString('en-US') : ''; t.value = v; }
+    else if (t.maxLength === 14 && /NIN/.test(t.placeholder || '') || t.classList.contains('mono-in')) { v = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14); t.value = v; }
+    if (d.k === 'A8' && v !== S.f['A8']) S.otp = false;
+    S.f[d.k] = v;
+    if (TRIGGERS[d.k]) render(false); else renderSum();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, d = t.dataset || {};
+    if (d.act === 'ck') { S.f[d.k] = t.checked; renderSum(); }
+    else if (d.act === 'sel') { S.f[d.k] = t.value; render(false); }
+    else if (d.plot) { var p = S.plots[Number(d.i)]; p[d.plot] = t.value; if (d.plot === 'county') { p.sub = ''; p.plot = ''; } else if (d.plot === 'sub') { p.plot = ''; } render(false); }
+    else if (d.loan === 'status') { S.loans[Number(d.i)].status = t.value; }
+  });
+
+  render(true);
+})();
+
+</script>
+</body>
+</html>
